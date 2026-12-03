@@ -58,4 +58,8 @@ to 6,000 characters and resumes of 1,500 to 8,000 characters, and samples withou
 posting. Rerunning the notebook with the same seed and dataset versions
 reproduces the file.
 
+## Change log
+
+- 2026-12-03: replaced the job posting of P13 because reviewers found the original (Senior Account Executive, The Trade Desk) had no job duties or qualifications. The replacement is option 1 in the original sampling order (seed 530), chosen with evaluation/replace_pair.ipynb. The resume is unchanged. The new posting is Account Executive at Tyler Technologies.
+
 Do not add real resumes that contain personal information.
