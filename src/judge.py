@@ -22,6 +22,11 @@ JUDGE_MODEL = os.getenv("JUDGE_MODEL", "gemini-3.8-flash")
 # OpenAI library is used with a Gemini API key and this base URL.
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
+# Gemini returns a 503 error when the model is under heavy demand. The
+# OpenAI library retries these automatically, waiting longer each time.
+JUDGE_MAX_RETRIES = 8
+JUDGE_TIMEOUT_SECONDS = 120
+
 
 # Lowercase text and collapse whitespace so PDF line breaks do not matter.
 def _normalize(text: str) -> str:
@@ -60,7 +65,14 @@ def judge_suggestions(
         for index, suggestion in enumerate(suggestions)
     )
 
-    client = OpenAI(api_key=gemini_api_key, base_url=GEMINI_BASE_URL)
+    # Retry temporary failures, such as a 503 when the model is overloaded,
+    # with increasing waits before giving up.
+    client = OpenAI(
+        api_key=gemini_api_key,
+        base_url=GEMINI_BASE_URL,
+        max_retries=JUDGE_MAX_RETRIES,
+        timeout=JUDGE_TIMEOUT_SECONDS,
+    )
 
     # Temperature is left at the model default for Gemini. Measure the
     # judge's consistency by repeating runs instead of assuming it.
