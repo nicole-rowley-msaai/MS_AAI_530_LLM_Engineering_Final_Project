@@ -11,7 +11,7 @@ P09,Weak,,"Applicant's experience is primarily in nursing instead of sales, recr
 P10,Partial,,Applicant has relevant sales experience but doesn't demonstrate much experience in digital advertising.
 P11,Partial,,Applicant has extensive sales management experience but lacks demonstrated experience in healthcare sales.
 P12,Strong,,Applicant has extensive account management and sales experience and meets most of the requirements for the position.
-P13,Weak,,Applicant has some outbound sales experience but lacks the demonstrated experience expected of a senior account executive.
+P13,,Boilerplate,Job responsibilities and qualifications are missing.
 P14,Strong,,"Applicant has experience in both HR and hospitality, making them a good fit for this particular position."
 P15,Strong,,"Applicant has relevant HR experience in employee relations, performance management and handling personnel issues."
 P16,Partial,,Applicant has HR administrative experience but doesn't have much experience with campus recruiting.
@@ -20,7 +20,7 @@ P18,Strong,,This applicant a strong match for the supervisor position becuse the
 P19,Partial,,"Applicant has experience as an assistant teacher working with infants, supporting their development and maintaining a safe classroom environment. However, their degree is unrelated to Early Childhood Education, and their resume doesn't mention a teaching credential."
 P20,Weak,,Applicant's professional background is primarily administrative. There isn't enough evidence in their resume to suggest that they meet the teaching qualifications listed in the job posting.
 P21,Partial,,Applicant has a lot of teaching experience and would likely be familiar with many of the classroom responsibilities but heir resume doesn't demonstrate all of the qualifications needed to work in special education.
-P22,Strong,,"Applicant has a strong educational background with a master's degree in education and several years of teaching and leadership experience. Their experience with curriculum development, staff training, and data-driven instruction makes them a promising candidate. They don't meet the five-year teaching requirement, but they are worth looking into."
+P22,Partial,,"Applicant has a strong educational background with a master's degree in education and several years of teaching and leadership experience. Their experience with curriculum development, staff training, and data-driven instruction makes them a promising candidate. They don't meet the five-year teaching requirement, but they are worth looking into."
 P23,Weak,,"Applicant has some relevant experience teaching children with autism, but much of their background consists of dance, community service, and healthcare. Their resume doesn't demonstrate the four years of teaching experience, instructional leadership, or professional educator's license required for the position."
 P24,Weak,,"Most of the applicant's professional experience is in facility management rather than nursing. While they may have experience working in a healthcare environment, their resume doesn't demonstrate the clinical experience, nursing education, or license needed to qualify for the position."
 P25,Strong,,"Applicant is a good fit for the position because they have experience in nursing and emergency care. Their background aligns well with the clinical responsibilities in the job posting, especially since they already have experience working directly with patients in high-pressure medical settings."
