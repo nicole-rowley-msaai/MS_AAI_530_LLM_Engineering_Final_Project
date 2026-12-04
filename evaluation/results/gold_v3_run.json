@@ -1,0 +1,19 @@
+{
+  "prompt_version": "v3",
+  "assistant_model": "gpt-4.1-mini",
+  "judge_model": "gemini-3.8-flash",
+  "generated_utc": "2026-12-03T23:56:28+00:00",
+  "pairs": [
+    "P01",
+    "P05",
+    "P09",
+    "P14",
+    "P19",
+    "P24",
+    "P28",
+    "P32",
+    "P36",
+    "P37"
+  ],
+  "bullets": 29
+}
