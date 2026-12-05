@@ -5,6 +5,7 @@ import logging
 import streamlit as st
 
 from src.assistant import ASSISTANT_MODEL, analyze_resume
+from src.highlight import classify_words, count_changes, highlight_html
 from src.judge import (
     JUDGE_MODEL,
     judge_suggestions,
@@ -236,6 +237,14 @@ else:
 
         if not suggestions:
             st.info("No resume improvements were suggested.")
+        else:
+            # Explain the word marks once, above the list of bullets.
+            st.caption(
+                "Under each suggestion, words that were added to your original "
+                "line are shaded. Words that appear nowhere in your resume are "
+                "also bold and underlined. These marks come from a word-by-word "
+                "comparison, not from AI, and they update when you edit a bullet."
+            )
 
         for index, suggestion in enumerate(suggestions):
             verdict = verdicts.get(index)
@@ -265,6 +274,25 @@ else:
                         key=f"edit_{index}",
                         label_visibility="collapsed"
                     )
+
+                    # Mark the words added to the original line. This is a
+                    # code check, so it also covers the user's own edits.
+                    word_labels = classify_words(
+                        suggestion.original_text, edited_text, resume
+                    )
+                    changes = count_changes(word_labels)
+
+                    if changes["new"] or changes["moved"]:
+                        st.caption(
+                            f"Added words: {changes['new']} not in your "
+                            f"resume, {changes['moved']} from elsewhere in it"
+                        )
+                        st.markdown(
+                            highlight_html(word_labels),
+                            unsafe_allow_html=True
+                        )
+                    else:
+                        st.caption("No words added to the original line.")
 
                 if verdict is None:
                     st.warning(
