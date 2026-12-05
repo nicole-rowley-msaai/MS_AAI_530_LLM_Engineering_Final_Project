@@ -1,5 +1,5 @@
 pair_id,rating,flag,note
-P01,weak,,Number of years of experience missing. [Rated weak after the comparison.]
+P01,Weak,,Number of years of experience missing. [Rated weak after the comparison.]
 P02,Weak,,"The core requirements (writing production code, system design, JavaScript/UI) don't appear anywhere on the resume."
 P03,Weak,,There is no programming or database experience anywhere on the resume.
 P04,Weak,,The resume doesn’t list software development experience.
@@ -11,7 +11,7 @@ P09,Weak,,"Doesn’t have prospecting, recruitment, or business development expe
 P10,Weak,,"Doesn’t have digital advertising experience, no documented results against targets, and nothing listed since 2012."
 P11,Weak,,Doesn’t have a minimum of 3 years of sales experience in the healthcare sector
 P12,Partial,,No direct marketing-solutions sales experience
-P13,,X,Missing job description
+P13,Weak,,"No justice software experience or at least two years managing large, complex sales territories as required by the job posting."
 P14,Strong,,Candidate has both hospitality operations and human resources experience
 P15,Partial,,"No union and grievance experience, direct supervision of HR staff, or any manufacturing background."
 P16,Weak,,Doesn’t have at least three years of professional experience that includes campus recruiting. HR role only two months.
@@ -22,20 +22,20 @@ P20,Strong,,"Candidate is an elementary teacher with a degree and more than a de
 P21,Weak,,"Posting requires special education teaching certification, which the resume doesn't show, and the candidate's own summary says they're seeking curriculum and materials development work, not a classroom role."
 P22,Weak,,"The candidate has about three years of classroom teaching against a requirement of five, and holds a Colorado credential for a California position."
 P23,Weak,,Candidate does not have 4+ years of prior teaching experience with 3 years of high-progress student outcomes.
-P24,Weak,X,Off-category
+P24,Weak,Off-category,Off-category
 P25,Partial,,no evidence of specialized critical care in hospital setting
-P26,,X,Off-category
-P27,,X,Off-category
+P26,Weak,Off-category,Off-category
+P27,Weak,Off-category,Off-category
 P28,Partial,,"Resume only shows limited supervisory duties, a pattern of short jobs, and nothing since May 2015."
 P29,Strong,,All qualifications meet or exceed job requirements
 P30,Weak,,"Limited hands-on cooking, no specialty restaurant experience,"
 P31,Partial,,No clear upscale dining or restaurant opening experience.
 P32,Weak,,"Experienced engineer and project lead, but in a different discipline."
 P33,Weak,,"Does not have five or more years of designing, testing and debugging complex circuit boards."
-P34,,X,Off-category
+P34,Weak,Off-category,Off-category
 P35,Weak,,"No bachelor's or master's degree in mechanical engineering, or SolidWorks experience listed."
-P36,,X,Off-category
-P37,,X,Off-category
-P38,,X,Off-category
-P39,,X,Off-category
-P40,,X,Off-category
+P36,Weak,Off-category,Off-category
+P37,Weak,Off-category,Off-category
+P38,Weak,Off-category,Off-category
+P39,Weak,Off-category,Off-category
+P40,Weak,Off-category,Off-category

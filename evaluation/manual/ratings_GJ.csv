@@ -11,7 +11,7 @@ P09,Weak,,"Applicant's experience is primarily in nursing instead of sales, recr
 P10,Partial,,Applicant has relevant sales experience but doesn't demonstrate much experience in digital advertising.
 P11,Partial,,Applicant has extensive sales management experience but lacks demonstrated experience in healthcare sales.
 P12,Strong,,Applicant has extensive account management and sales experience and meets most of the requirements for the position.
-P13,Weak,,Applicant has some outbound sales experience but lacks the demonstrated experience expected of a senior account executive.
+P13,Weak,,The applicant has sales and customer service experience but they don't have the required justice-related software experience and don't have experience managing large sales territories.
 P14,Strong,,"Applicant has experience in both HR and hospitality, making them a good fit for this particular position."
 P15,Strong,,"Applicant has relevant HR experience in employee relations, performance management and handling personnel issues."
 P16,Partial,,Applicant has HR administrative experience but doesn't have much experience with campus recruiting.
@@ -33,7 +33,7 @@ P31,Strong,,"Their kitchen management experience makes them a strong candidate f
 P32,Weak,,Applicant has mechanical engineering experience but lacks the electrical engineering and circuit design skills required for the job.
 P33,Partial,,"Their electrical engineering background and testing experience make them a decent fit for the position, but their resume doesn't demonstrate enough experience with avionics or PCB design to consider them a strong match."
 P34,Weak,,"Applicant has experience managing technical projects, but their background is more focused on project management They don't seem to be good candiates for engineering work. The seem to have a lack of experience in electrical and nuclear engineering. They don't seem to be a good fit."
-P35,Partial,,"'Partial' but bordering on 'Strong'. Applicant has over 12 years of experience in engineering and manufacturing. Their experience includes designing custom machinery, automating production equipment, and reducing manufacturing costs. They also have experience managing projects in the medical and pharmaceutical industries, which is relevant to the position. My main concern is that their resume doesn't list a degree in Mechanical Engineering, and most of their CAD experience is with AutoCAD instead of SolidWorks. I still think they're a good candidate. "
+P35,Partial,,"'Partial' but bordering on 'Strong'. Applicant has over 12 years of experience in engineering and manufacturing. Their experience includes designing custom machinery, automating production equipment, and reducing manufacturing costs. They also have experience managing projects in the medical and pharmaceutical industries, which is relevant to the position. My main concern is that their resume doesn't list a degree in Mechanical Engineering, and most of their CAD experience is with AutoCAD instead of SolidWorks. I still think they're a good candidate."
 P36,Weak,Off-category,Applicant has a background primarily in culinary work and military leadership. Nothing in their resume suggests they have the programming experience needed for this job.
 P37,Weak,Off-category,Most of their work experience is in patient care and has very little relevance to this position. Their resume doesn't show any relevant experience in accounting or finance.
 P38,Weak,Off-category,Applicant has sales experience but lacks the nursing qualifications required for the job.
