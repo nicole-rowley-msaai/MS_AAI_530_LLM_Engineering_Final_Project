@@ -63,37 +63,48 @@ Both services are paid APIs and each needs its own key. One analysis makes one c
 ## Repository structure
 
 ```
-├── app.py                      Streamlit application
-├── requirements.txt            Python packages
-├── .env.example                Template for API keys and model settings
+├── app.py                          Streamlit application
+├── requirements.txt                Python packages
+├── pytest.ini                      Lets the tests run from any folder
+├── .env.example                    Template for API keys and model settings
 ├── src/
-│   ├── assistant.py            Calls the assistant model
-│   ├── judge.py                Calls the judge model; quote-matching checks
-│   ├── prompts.py              All assistant and judge prompt versions
-│   ├── schemas.py              Structured output schemas
-│   └── pdf_utils.py            PDF text extraction and validation
+│   ├── assistant.py                Calls the assistant model
+│   ├── judge.py                    Calls the judge model; quote-matching checks
+│   ├── highlight.py                Marks the words a suggestion adds to the original line
+│   ├── prompts.py                  All assistant and judge prompt versions
+│   ├── schemas.py                  Structured output schemas
+│   ├── pdf_utils.py                PDF text extraction and validation
+│   └── reviser.py                  Experimental: revises a flagged bullet (not used by the app)
 ├── evaluation/
-│   ├── build_test_set.ipynb    Builds the test set from the Kaggle datasets
-│   ├── run_eval.py             Runs the assistant and judge over the test set
-│   └── results/                Evaluation output (one CSV per prompt version)
+│   ├── build_test_set.ipynb        Builds the test set from the Kaggle datasets
+│   ├── replace_pair.ipynb          Replaced pair P13 after review
+│   ├── gold_set_outputs.ipynb      Runs the gold pairs and builds the blind labeling workbooks
+│   ├── run_eval.py                 Runs the assistant and judge over the test set
+│   ├── run_revision_experiment.py  Exploratory revise-after-flag experiment
+│   ├── analyze_results.py          Writes results/analysis_summary.md from the result files
+│   ├── manual/                     Reviewer ratings and labels, comparison scripts, spot check
+│   └── results/                    Run outputs, judge validation, analysis summary
 ├── data/
-│   ├── samples/                Fictional resume and job posting for demos
-│   └── test_set/               pairs.csv, the 40-pair evaluation set
-├── tests/                      Unit tests (no API keys needed)
+│   ├── samples/                    Fictional resume and job posting for demos
+│   └── test_set/                   pairs.csv, the 40-pair evaluation set
+├── tests/                          Unit tests (no API keys needed)
 └── docs/
-    └── assignment_brief.md     The course assignment this project answers
+    └── assignment_brief.md         The course assignment this project answers
 ```
 
 ## Major files and components
 
 | File | What it does |
 |---|---|
-| `app.py` | The user interface: inputs in the sidebar, then a review screen with tabs for skill gaps, resume bullets, and interview questions. |
+| `app.py` | The user interface: inputs in the sidebar, then a review screen with tabs for skill gaps, resume bullets, and interview questions. Added words in each suggested bullet are highlighted. |
 | `src/assistant.py` | `analyze_resume()` sends the tagged inputs and the selected prompt version to the assistant and returns a validated `FitCheckResult`. |
 | `src/judge.py` | `judge_suggestions()` labels each bullet. `quote_in_resume()` checks that a quote appears in the resume, ignoring case and line breaks. |
 | `src/prompts.py` | Assistant prompts v1 to v3 and judge prompts v1 and v2, each with a note on what changed and why. |
 | `src/schemas.py` | `FitCheckResult` for the assistant and `JudgeResult` for the judge. |
 | `evaluation/run_eval.py` | Batch evaluation: one output row per suggested bullet, with its label and both code checks. |
+| `src/highlight.py` | `classify_words()` compares a suggestion with the original line and the resume by code, so the app can mark words that are new to the resume or moved from elsewhere in it. |
+| `evaluation/manual/` | The human side of the evaluation: each reviewer's pair ratings and gold-set labels, the scripts that compare them (`compare_ratings.py`, `compare_gold_labels.py`, `check_judge.py`), the answer key, and the spot check. |
+| `evaluation/analyze_results.py` | Recomputes every figure in the Evaluation section from the committed files and writes `evaluation/results/analysis_summary.md`. Makes no API calls. |
 
 ---
 
@@ -142,8 +153,8 @@ python -m pytest -q
 **Run the evaluation** (calls both APIs for every pair, which costs money)
 
 ```bash
-python -m evaluation.run_eval --prompt-version v2 --limit 3    # small trial run
-python -m evaluation.run_eval --prompt-version v2              # all 40 pairs
+python -m evaluation.run_eval --prompt-version v3 --limit 3    # small trial run
+python -m evaluation.run_eval --prompt-version v3              # all 40 pairs
 python -m evaluation.run_eval --prompt-version v3
 ```
 
@@ -165,8 +176,8 @@ Prompts are versioned and kept side by side, so versions can be compared on the 
 | Assistant prompt | What it adds |
 |---|---|
 | v1 | Baseline: skill gaps, resume suggestions, interview questions, and a general rule against inventing content. |
-| v2 (default) | An overall fit rating, a reworded skill-gap rule that removes a contradiction in v1, an instruction not to stretch experience on weak matches, and explicit handling of the input tags. |
-| v3 | Specific rules against raising the level of involvement, adding outcomes, and merging resume lines, with four worked examples of acceptable and unacceptable rewrites. |
+| v2 | An overall fit rating, a reworded skill-gap rule that removes a contradiction in v1, an instruction not to stretch experience on weak matches, and explicit handling of the input tags. |
+| v3 (default) | Specific rules against raising the level of involvement, adding outcomes, and merging resume lines, with four worked examples of acceptable and unacceptable rewrites. |
 
 | Judge prompt | What it adds |
 |---|---|
@@ -177,23 +188,52 @@ Other customization: structured outputs for both models, tagged inputs, and an i
 
 ## Evaluation
 
-**Test set.** 40 resume and job-posting pairs across eight job categories: 35 same-category pairs and 5 deliberate mismatches, where the assistant is most tempted to invent experience. Ten pairs form a gold set for hand labeling, and three of those are calibration pairs labeled by all three team members.
+Full tables are in [`evaluation/results/analysis_summary.md`](evaluation/results/analysis_summary.md), and the judge check is written up in [`evaluation/results/judge_validation.md`](evaluation/results/judge_validation.md). Every figure below can be recomputed with `python -m evaluation.analyze_results`.
 
-**Method.** `run_eval.py` runs the assistant and the judge on every pair for a chosen prompt version and records, for each suggested bullet, the judge's label and the two code checks. Prompt versions are compared by the share of bullets labeled supported, exaggerated, and unsupported, alongside the number of suggestions each version returns.
+**Test set.** 40 resume and job-posting pairs across eight job categories: 35 same-category pairs and 5 deliberate mismatches, where the assistant is most tempted to invent experience. Three reviewers rated each pair's match independently and settled differences by majority: 8 strong, 14 partial, 18 weak. Ten pairs form a gold set.
 
-**Results.** Not yet available. Still to do:
+**Method.**
 
-- [ ] Hand review of the 40 pairs (`match_reviewed` column)
-- [ ] Hand labels for the gold set, and judge agreement with those labels
-- [ ] Full runs for prompt versions v1, v2, and v3
-- [ ] Consistency reruns
+1. *Human answer key.* The gold pairs were run with prompt v3, and three reviewers labeled the 29 suggested bullets independently, without seeing the judge's labels. All three agreed on 22; the other 7 were settled by majority (Fleiss' kappa 0.42).
+2. *Judge validation.* The judge's labels were compared with that answer key.
+3. *Full runs.* `run_eval.py` ran the assistant and the judge on all 40 pairs for prompt versions v1, v2, and v3.
+4. *Spot check.* One reviewer labeled 36 bullets from the v3 full run, blind to the judge's labels.
+
+**Is the judge reliable?** It agreed with the answer key on 24 of 29 bullets (83%, Cohen's kappa 0.52). It flagged all 4 bullets the reviewers called exaggerated, and it also flagged 5 of the 25 they called supported. We therefore use it as a strict screen: it rarely misses a problem, and its flagged share overstates how many bullets have one.
+
+**Prompt versions.**
+
+| | v1 | v2 | v3 |
+|---|---|---|---|
+| Suggested bullets | 118 | 105 | 144 |
+| Judged supported | 4 (3%) | 2 (2%) | 85 (59%) |
+| Flagged (exaggerated or unsupported) | 114 (97%) | 103 (98%) | 59 (41%) |
+| Suggestion length vs. original (median) | +43% | +38% | +7% |
+| Pairs with no suggestions | 1 | 4 | 5 |
+| Fit rating matches reviewers, on the 35 pairs every version rated | 27 (77%) | 29 (83%) | 26 (74%) |
+
+- **v3 is the default.** It cut the flagged share from 97% to 41%, mostly by changing each line far less.
+- **How many v3 bullets have a real problem?** In the spot check the reviewer confirmed 12 of the 24 flagged bullets and none of the 12 the judge passed, which puts the share at about 20%. Six further bullets were close calls; counting them would raise it to about 34%.
+- **Declining to suggest is a feature.** Every pair that received no suggestions had been rated weak by the reviewers.
+- **Fit ratings lean toward "partial."** The three versions are within three pairs of each other. All of them rated every partial pair correctly and recognized at most 2 of the 8 strong pairs.
+
+**Limits of this evaluation.**
+
+- One run per prompt version. The judge runs at its default temperature, and when 9 flagged bullets were judged a second time, 2 passed. Small differences between versions are within that noise.
+- The answer key covers 29 bullets and contains no "unsupported" examples, so the judge's handling of invented claims was not tested against human labels.
+- The gold bullets came from v3 only. The v1 and v2 labels are the judge's alone.
+- Reviewer agreement was moderate.
+- The spot check is one reviewer and 36 bullets, so it gives a rough range.
+- A pair with no suggestions leaves no row in the results file, so its fit rating was not saved. Fit accuracy is reported on the 35 pairs all three versions rated.
+
+**Exploratory: revising flagged bullets.** `run_revision_experiment.py` sends a flagged bullet back to the assistant with the judge's reason. On the 9 flagged gold bullets, 8 passed the judge after revision, against 2 when the unrevised bullets were simply judged again, and all 4 reviewer-confirmed problems were repaired. Two revisions went back to the original line word for word. The revised bullets have not been reviewed by a person, and this step is not part of the app.
 
 ---
 
 ## Known limitations
 
-- **The judge can be wrong.** Its labels are another model's opinion. Until its agreement with human labels is measured, the labels should be treated as a prompt to look closer, not as a verdict.
-- **Edited bullets are not rechecked.** If the applicant edits a suggestion, the label still describes the original suggestion.
+- **The judge can be wrong.** Its labels are another model's opinion. On our gold set it flagged one in five bullets that reviewers considered supported, so a flag is a prompt to look closer, not a verdict.
+- **Edited bullets are not rechecked.** If the applicant edits a suggestion, the label still describes the original suggestion. The word highlighting does update with the edit.
 - **Only resume bullets are verified.** The fit rating, skill gaps, and interview questions are not checked by the judge.
 - **Quote checks are literal.** A quote that differs from the resume by more than case, spacing, or surrounding punctuation is reported as not found.
 - **PDF extraction is imperfect.** Scanned PDFs are rejected, and multi-column layouts may be read out of order.

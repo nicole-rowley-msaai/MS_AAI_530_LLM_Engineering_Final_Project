@@ -206,7 +206,8 @@ PROMPTS = {
     "v3": SYSTEM_PROMPT_V3,
 }
 
-DEFAULT_PROMPT_VERSION = "v2"
+# v3 had the lowest share of flagged bullets in the full evaluation (see README).
+DEFAULT_PROMPT_VERSION = "v3"
 
 
 # FitCheck AI - Judge system prompts
