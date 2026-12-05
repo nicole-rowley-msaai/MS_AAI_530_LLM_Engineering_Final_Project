@@ -20,7 +20,7 @@ P18,Strong,,"Decades of HR management in unionized manufacturing, including food
 P19,Weak,,Candidate does not currently meet the education requirement.
 P20,Strong,,"Candidate is an elementary teacher with a degree and more than a decade of classroom experience. EEC Certification missing, but not required."
 P21,Weak,,"Posting requires special education teaching certification, which the resume doesn't show, and the candidate's own summary says they're seeking curriculum and materials development work, not a classroom role."
-P22,Weak,,"The candidate has about three years of classroom teaching against a requirement of five, and holds a Colorado credential for a California position."
+P22,Partial,,"The candidate has about three years of classroom teaching against a requirement of five, and holds a Colorado credential for a California position. [Changed from Weak to Partial at the team conference.]"
 P23,Weak,,Candidate does not have 4+ years of prior teaching experience with 3 years of high-progress student outcomes.
 P24,Weak,Off-category,Off-category
 P25,Partial,,no evidence of specialized critical care in hospital setting

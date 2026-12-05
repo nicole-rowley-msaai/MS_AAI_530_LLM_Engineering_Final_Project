@@ -1,0 +1,10 @@
+pair_id,match_type,resume_category,posting_category,job_title,identified_by
+P24,same_category,HEALTHCARE,HEALTHCARE,RN/Registered Nurse- In-Patient Rehab- FT/36 Hours- Trinity Health Livonia,NR
+P26,same_category,HEALTHCARE,HEALTHCARE,Registered Nurse - Graveyard Shift,NR
+P27,same_category,HEALTHCARE,HEALTHCARE,RN - Registered Nurse ICU,NR
+P34,same_category,ENGINEERING,ENGINEERING,Electrical Engineer - Project Lead - Nuclear Projects,NR
+P36,mismatch,CHEF,INFORMATION-TECHNOLOGY,Principal Embedded Software Engineer,NR
+P37,mismatch,HEALTHCARE,ACCOUNTANT,Senior Accountant,NR
+P38,mismatch,SALES,HEALTHCARE,Registered Nurse RN - ICU at Ascension Health,NR
+P39,mismatch,INFORMATION-TECHNOLOGY,CHEF,"Sous Chef / Junior Kitchen Leader - LOCAL Public Eatery, Lansdowne",NR
+P40,mismatch,TEACHER,ENGINEERING,"Electrical Engineer/Sr. EE: Sci & Tech + Mission Critical, P.E.",NR
