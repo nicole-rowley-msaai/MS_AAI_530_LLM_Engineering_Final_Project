@@ -14,6 +14,7 @@ from src.judge import (
 )
 from src.pdf_utils import extract_pdf_text
 from src.prompts import DEFAULT_PROMPT_VERSION, PROMPTS
+from src.resume_export import Replacement, export_resume, extract_docx_text
 
 
 # Longest resume or job posting accepted, in characters.
@@ -26,6 +27,10 @@ BADGES = {
     "unsupported": "❌ Unsupported",
 }
 NOT_CHECKED = "❔ Not checked"
+
+DOCX_MIME = (
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+)
 
 
 # Configure the application page.
@@ -48,9 +53,13 @@ with st.sidebar:
 
     st.subheader("Your resume")
     resume_file = st.file_uploader(
-        "Upload resume (PDF)",
-        type=["pdf"],
-        key="resume_upload"
+        "Upload resume (Word .docx or PDF)",
+        type=["docx", "pdf"],
+        key="resume_upload",
+        help=(
+            "Upload a Word file if you want the updated resume to keep "
+            "your formatting. A PDF or pasted text gives a plain layout."
+        )
     )
     resume_text = st.text_area(
         "Or paste your resume",
@@ -70,7 +79,7 @@ with st.sidebar:
         placeholder="Enter the job posting here..."
     )
 
-    st.caption("If you provide both a PDF and pasted text, the PDF is used.")
+    st.caption("If you provide both a file and pasted text, the file is used.")
 
     # Let reviewers compare prompt versions on the same inputs.
     prompt_versions = list(PROMPTS)
@@ -101,12 +110,21 @@ if analyze_clicked:
             del st.session_state[key]
 
     try:
-        # Use uploaded PDFs when available, otherwise use pasted text.
-        final_resume = (
-            extract_pdf_text(resume_file)
-            if resume_file is not None
-            else resume_text.strip()
-        )
+        # Use uploaded files when available, otherwise use pasted text.
+        # A Word resume is kept so the updated resume can reuse its layout.
+        resume_docx = None
+        resume_name = "resume"
+
+        if resume_file is None:
+            final_resume = resume_text.strip()
+        else:
+            resume_name = resume_file.name.rsplit(".", 1)[0] or "resume"
+
+            if resume_file.name.lower().endswith(".docx"):
+                final_resume = extract_docx_text(resume_file)
+                resume_docx = resume_file.getvalue()
+            else:
+                final_resume = extract_pdf_text(resume_file)
 
         final_job = (
             extract_pdf_text(job_file)
@@ -142,11 +160,13 @@ if analyze_clicked:
                     judge_result, len(result.resume_suggestions)
                 ),
                 "resume": final_resume,
+                "resume_docx": resume_docx,
+                "resume_name": resume_name,
                 "prompt_version": prompt_version,
             }
 
     except ValueError as error:
-        # Problems the user can fix, such as an unreadable PDF.
+        # Problems the user can fix, such as an unreadable file.
         st.error(str(error))
 
     except Exception:
@@ -233,6 +253,8 @@ else:
     # Display each suggestion with its verification label and evidence.
     with tab_bullets:
         kept_bullets = []
+        kept_replacements = []
+        kept_numbers = []
         review = []
 
         if not suggestions:
@@ -323,6 +345,10 @@ else:
 
             if keep:
                 kept_bullets.append(edited_text)
+                kept_replacements.append(
+                    Replacement(suggestion.original_text, edited_text)
+                )
+                kept_numbers.append(index + 1)
 
             review.append({
                 "original_text": suggestion.original_text,
@@ -339,6 +365,110 @@ else:
                 "Edited bullets are not checked again. Make sure your edits "
                 "stay true to your experience."
             )
+
+            # Offer the resume itself with the kept bullets written in.
+            st.subheader("Download your updated resume")
+
+            from_word = analysis["resume_docx"] is not None
+
+            try:
+                export = export_resume(
+                    resume, kept_replacements, analysis["resume_docx"]
+                )
+            except Exception:
+                logging.exception("FitCheck AI resume export failed")
+                export = None
+
+            if export is None:
+                st.error(
+                    "The updated resume could not be created. You can still "
+                    "download your kept bullets below."
+                )
+            else:
+                if from_word:
+                    st.write(
+                        "Your kept bullets replace their original lines in "
+                        "the Word file you uploaded. Fonts, spacing, and "
+                        "layout stay as they were."
+                    )
+                else:
+                    st.write(
+                        "Your kept bullets replace their original lines in "
+                        "your resume text. Your resume was not a Word file, "
+                        "so this download has a plain layout. To keep your "
+                        "formatting, upload your resume as a Word file "
+                        "(.docx) and analyze again."
+                    )
+
+                st.download_button(
+                    label="Download updated resume (Word .docx)",
+                    data=export.data,
+                    file_name=f"{analysis['resume_name']}_fitcheck.docx",
+                    mime=DOCX_MIME,
+                    type="primary",
+                    disabled=not export.applied
+                )
+
+                if kept_replacements:
+                    st.write(
+                        f"**{len(export.applied)} of {len(kept_replacements)} "
+                        "kept bullets placed in the file.**"
+                    )
+                else:
+                    st.caption(
+                        "Tick \"Keep this bullet\" on at least one "
+                        "suggestion to enable this download."
+                    )
+
+                # List kept bullets the code could not place, with the reason.
+                if export.skipped:
+                    st.warning(
+                        "These kept bullets were not placed in the file. "
+                        "Copy them in yourself if you want them:\n\n"
+                        + "\n".join(
+                            f"- **Suggestion {kept_numbers[position]}**: {reason}."
+                            for position, reason in export.skipped
+                        )
+                    )
+
+                st.caption(
+                    "The file includes every bullet you ticked to keep, "
+                    "including any that were flagged, with your edits. "
+                    "Nothing else in your resume is changed. Read it through "
+                    "before you send it."
+                )
+
+                # Explain how to open the file in Word and in Google Docs.
+                with st.expander("How to open the file", expanded=True):
+                    word, google = st.columns(2)
+
+                    with word:
+                        st.markdown(
+                            "**In Microsoft Word**\n"
+                            "1. Select the download button above. The file "
+                            "is saved to your Downloads folder.\n"
+                            "2. Double-click the file to open it in Word.\n"
+                            "3. If Word shows a Protected View bar, select "
+                            "**Enable Editing**.\n"
+                            "4. To make a PDF, choose **File > Save As** "
+                            "(or **Export**) and pick PDF."
+                        )
+
+                    with google:
+                        st.markdown(
+                            "**In Google Docs** (free Google account)\n"
+                            "1. Select the download button above.\n"
+                            "2. Go to [docs.google.com](https://docs.google.com) "
+                            "and sign in.\n"
+                            "3. Choose **File > Open**, select **Upload**, "
+                            "and pick the downloaded file.\n"
+                            "4. To keep it as a Google Doc, choose "
+                            "**File > Save as Google Docs**.\n"
+                            "5. To make a PDF, choose **File > Download > "
+                            "PDF Document**."
+                        )
+
+            st.subheader("Other downloads")
 
             # Allow users to download only the bullets they chose to keep.
             st.download_button(

@@ -6,12 +6,16 @@ send to the APIs and to show on screen.
 
 | File | Contents |
 |---|---|
-| `sample_resume.txt` / `.pdf` | Resume for a recent business graduate |
+| `sample_resume.txt` / `.pdf` / `.docx` | Resume for a recent business graduate |
 | `sample_job_posting.txt` / `.pdf` | Junior Data Analyst posting |
 
-Each file comes in two formats with the same content. To use them, either
-upload the PDFs with the app's upload buttons or paste the text files into
-the matching boxes in the sidebar, then click "Analyze application".
+Each file comes in more than one format with the same content. To use them,
+either upload the files with the app's upload buttons or paste the text files
+into the matching boxes in the sidebar, then click "Analyze application".
+
+Upload `sample_resume.docx` to see the updated resume download keep the
+resume's formatting. With the PDF or pasted text, the download has a plain
+layout.
 
 The pair is a partial match on purpose. The posting asks for SQL, Tableau,
 stakeholder presentations, and project leadership, and the resume has

@@ -32,20 +32,22 @@ The applicant stays in control: only bullets labeled "supported" are selected by
 
 ```mermaid
 flowchart TD
-    A[Resume and job posting<br>PDF upload or pasted text] --> B[Assistant<br>OpenAI model, structured output]
+    A[Resume and job posting<br>Word or PDF upload, or pasted text] --> B[Assistant<br>OpenAI model, structured output]
     B --> C[Fit rating, skill gaps,<br>suggested bullets, interview questions]
     C --> D[Judge<br>Google Gemini model]
     A --> D
     D --> E[Label, reason, and resume evidence<br>for each bullet]
     E --> F[Code checks<br>are the quoted texts really in the resume?]
-    F --> G[Review screen<br>applicant edits, keeps, and downloads]
+    F --> G[Review screen<br>applicant edits and keeps bullets]
+    G --> H[Updated resume<br>Word file with the kept bullets in place]
 ```
 
-1. **Input.** The applicant uploads PDFs or pastes text. PDFs are limited to 15 pages, and each input to 30,000 characters.
+1. **Input.** The applicant uploads files or pastes text. The resume can be a Word file (.docx) or a PDF; the job posting can be a PDF. PDFs are limited to 15 pages, Word files to 5 MB, and each input to 30,000 characters.
 2. **Assistant.** An OpenAI model receives the resume and posting inside `<resume>` and `<job_posting>` tags, with a versioned system prompt, and returns structured output validated against a Pydantic schema.
 3. **Judge.** A Google Gemini model receives the resume and the suggested bullets only. It does not see the assistant's "original text", so it checks each claim independently. Using a different model family from the assistant reduces the chance that both share the same blind spots.
 4. **Code checks.** Two deterministic checks confirm that the assistant's "original text" and the judge's quoted evidence appear word for word in the resume. A warning is shown when either does not.
 5. **Review.** The applicant sees each bullet with its label, reason, and evidence, then edits and selects what to keep.
+6. **Updated resume.** The kept bullets replace their original lines, and the applicant downloads the resume as a Word file. This step is done by code, with no AI call. See [Updated resume download](#updated-resume-download).
 
 ---
 
@@ -74,6 +76,7 @@ Both services are paid APIs and each needs its own key. One analysis makes one c
 │   ├── prompts.py                  All assistant and judge prompt versions
 │   ├── schemas.py                  Structured output schemas
 │   ├── pdf_utils.py                PDF text extraction and validation
+│   ├── resume_export.py            Reads Word resumes; writes the updated resume as a Word file
 │   └── reviser.py                  Experimental: revises a flagged bullet (not used by the app)
 ├── evaluation/
 │   ├── build_test_set.ipynb        Builds the test set from the Kaggle datasets
@@ -85,7 +88,7 @@ Both services are paid APIs and each needs its own key. One analysis makes one c
 │   ├── manual/                     Reviewer ratings and labels, comparison scripts, spot check
 │   └── results/                    Run outputs, judge validation, analysis summary
 ├── data/
-│   ├── samples/                    Fictional resume and job posting for demos
+│   ├── samples/                    Fictional resume (text, PDF, Word) and job posting for demos
 │   └── test_set/                   pairs.csv, the 40-pair evaluation set
 ├── tests/                          Unit tests (no API keys needed)
 └── docs/
@@ -103,6 +106,7 @@ Both services are paid APIs and each needs its own key. One analysis makes one c
 | `src/schemas.py` | `FitCheckResult` for the assistant and `JudgeResult` for the judge. |
 | `evaluation/run_eval.py` | Batch evaluation: one output row per suggested bullet, with its label and both code checks. |
 | `src/highlight.py` | `classify_words()` compares a suggestion with the original line and the resume by code, so the app can mark words that are new to the resume or moved from elsewhere in it. |
+| `src/resume_export.py` | `export_resume()` puts the kept bullets into the resume and returns a Word file, with a list of any bullets it could not place. `extract_docx_text()` reads an uploaded Word resume. |
 | `evaluation/manual/` | The human side of the evaluation: each reviewer's pair ratings and gold-set labels, the scripts that compare them (`compare_ratings.py`, `compare_gold_labels.py`, `check_judge.py`), the answer key, and the spot check. |
 | `evaluation/analyze_results.py` | Recomputes every figure in the Evaluation section from the committed files and writes `evaluation/results/analysis_summary.md`. Makes no API calls. |
 
@@ -142,7 +146,23 @@ Environment variables, set in `.env`:
 streamlit run app.py
 ```
 
-Add a resume and a job posting in the sidebar, as PDFs or pasted text, then choose "Analyze application". To try it without your own documents, use the fictional pair in `data/samples/`, which is a deliberate partial match designed to tempt the assistant into inflating bullets.
+Add a resume and a job posting in the sidebar, as uploaded files or pasted text, then choose "Analyze application". To try it without your own documents, use the fictional pair in `data/samples/`, which is a deliberate partial match designed to tempt the assistant into inflating bullets.
+
+### Updated resume download
+
+After choosing which bullets to keep, the applicant can download the resume with those bullets written in, from the "Resume bullets" tab.
+
+| Resume provided as | What the download looks like |
+|---|---|
+| Word file (.docx) | The uploaded file with the kept bullets in place of their original lines. Fonts, spacing, bullet symbols, and layout are unchanged. |
+| PDF or pasted text | A plainly formatted Word file built from the resume text. The original layout cannot be recovered from a PDF. |
+
+The download is always a Word file, which opens in two ways:
+
+- **Microsoft Word.** Open the downloaded file. If a Protected View bar appears, select Enable Editing. To make a PDF, use File > Save As (or Export).
+- **Google Docs.** At docs.google.com, choose File > Open > Upload and pick the downloaded file. File > Save as Google Docs converts it, and File > Download > PDF Document makes a PDF. No connection between the app and a Google account is needed.
+
+The app shows these steps next to the download button. It also lists any kept bullet it could not place, with the reason, so the applicant can copy it in by hand. To try this with formatting, upload `data/samples/sample_resume.docx`.
 
 **Run the unit tests** (no API keys, no cost)
 
@@ -155,7 +175,6 @@ python -m pytest -q
 ```bash
 python -m evaluation.run_eval --prompt-version v3 --limit 3    # small trial run
 python -m evaluation.run_eval --prompt-version v3              # all 40 pairs
-python -m evaluation.run_eval --prompt-version v3
 ```
 
 Results are written to `evaluation/results/results_<version>.csv`, and the share of each label is printed.
@@ -236,6 +255,8 @@ Full tables are in [`evaluation/results/analysis_summary.md`](evaluation/results
 - **Edited bullets are not rechecked.** If the applicant edits a suggestion, the label still describes the original suggestion. The word highlighting does update with the edit.
 - **Only resume bullets are verified.** The fit rating, skill gaps, and interview questions are not checked by the judge.
 - **Quote checks are literal.** A quote that differs from the resume by more than case, spacing, or surrounding punctuation is reported as not found.
+- **The updated resume replaces whole lines it can find.** A kept bullet is placed only when its original line appears word for word inside one paragraph of the resume. Others are listed for the applicant to copy in. The new text takes the formatting at the start of the line it replaces, so a bold or italic phrase in the middle of that line is not carried over. Text inside text boxes is replaced on a best-effort basis.
+- **The updated resume is not part of the evaluation.** It was tested with unit tests and sample documents, not on the 40-pair test set.
 - **PDF extraction is imperfect.** Scanned PDFs are rejected, and multi-column layouts may be read out of order.
 - **Results are not exactly repeatable.** The judge runs at its default temperature, and the default model names are aliases that the providers can update.
 - **Model availability changes.** OpenAI has announced that `gpt-4.1-mini` will be retired from its API on 2027-01-14; set `ASSISTANT_MODEL` to a current model after that.
